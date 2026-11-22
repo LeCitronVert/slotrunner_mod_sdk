@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Slotrunner",
+  "classifications": [ "Game", "Godot", "Mod" ],
+  "identity": "Slotrunner.Mod.Template",
+  "name": "Slotrunner mod",
+  "shortName": "slotrunner-mod",
+  "description": "A Slotrunner mod project (Godot 4.7 .NET). Run it from the SDK's mods/ folder: dotnet new slotrunner-mod -n my_mod -o mods/my_mod",
+  "tags": { "language": "C#", "type": "project" },
+  "sourceName": "template_mod",
+  "preferNameDirectory": true,
+  "guids": [ "9B1D4C2E-7A35-4F0B-8C61-2D4E5F6A7B8C" ],
+  "sources": [ { "exclude": [ ".template.config/**", ".godot/**", "bin/**", "obj/**", "dist/**" ] } ]
+}

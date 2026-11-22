@@ -1,0 +1,23 @@
+; Godot project of a Slotrunner mod. Open it with the Godot 4.7 .NET editor to edit scenes and resources.
+; The mod can't run on its own: build it with `dotnet build -t:ModInstall` and start the game.
+
+config_version=5
+
+[application]
+
+config/name="template_mod (Slotrunner mod)"
+config/features=PackedStringArray("4.7", "C#", "Mobile")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[dotnet]
+
+project/assembly_name="template_mod"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true

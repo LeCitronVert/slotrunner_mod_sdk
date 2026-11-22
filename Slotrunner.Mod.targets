@@ -1,0 +1,113 @@
+<!--
+  Shared build logic for Slotrunner mods. Every mod's .csproj imports this file:
+    <Import Project="$([MSBuild]::GetPathOfFileAbove('Slotrunner.Mod.targets'))" />
+
+  Commands (run them in the mod folder):
+    dotnet build                     compile only (what the Godot editor does too)
+    dotnet build -t:ModPackage       compile + export the .pck + assemble dist/<mod_id>/
+    dotnet build -t:ModInstall       ModPackage + copy dist/<mod_id>/ into the game's mods folder
+
+  Machine-specific paths go in Slotrunner.local.props, next to this file (copy Slotrunner.local.props.example).
+  See docs/GETTING_STARTED.md.
+-->
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)Slotrunner.local.props" Condition="Exists('$(MSBuildThisFileDirectory)Slotrunner.local.props')" />
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ModId Condition="'$(ModId)' == ''">$(MSBuildProjectName)</ModId>
+    <ModDistDir>$(MSBuildProjectDirectory)/dist/$(ModId)/</ModDistDir>
+    <ModExportPreset Condition="'$(ModExportPreset)' == ''">Mod</ModExportPreset>
+    <ModConfiguration Condition="'$(ModConfiguration)' == ''">ExportRelease</ModConfiguration>
+  </PropertyGroup>
+
+  <!-- ===== Where the game is (needy-rolls.dll is compiled against, never shipped with the mod) ===== -->
+  <PropertyGroup Condition="'$(SlotrunnerGameDir)' == ''">
+    <SlotrunnerGameDir Condition="$([MSBuild]::IsOSPlatform('Windows')) And Exists('$(MSBuildProgramFiles32)\Steam\steamapps\common\Slotrunner')">$(MSBuildProgramFiles32)\Steam\steamapps\common\Slotrunner</SlotrunnerGameDir>
+    <SlotrunnerGameDir Condition="$([MSBuild]::IsOSPlatform('OSX')) And Exists('$(HOME)/Library/Application Support/Steam/steamapps/common/Slotrunner')">$(HOME)/Library/Application Support/Steam/steamapps/common/Slotrunner</SlotrunnerGameDir>
+    <SlotrunnerGameDir Condition="$([MSBuild]::IsOSPlatform('Linux')) And Exists('$(HOME)/.local/share/Steam/steamapps/common/Slotrunner')">$(HOME)/.local/share/Steam/steamapps/common/Slotrunner</SlotrunnerGameDir>
+    <SlotrunnerGameDir Condition="$([MSBuild]::IsOSPlatform('Linux')) And '$(SlotrunnerGameDir)' == '' And Exists('$(HOME)/.steam/steam/steamapps/common/Slotrunner')">$(HOME)/.steam/steam/steamapps/common/Slotrunner</SlotrunnerGameDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(SlotrunnerGameDll)' == '' And '$(SlotrunnerGameDir)' != ''">
+    <_SlotrunnerDllCandidate Include="$(SlotrunnerGameDir)/needy-rolls.dll" />
+    <_SlotrunnerDllCandidate Include="$(SlotrunnerGameDir)/**/needy-rolls.dll" Exclude="$(SlotrunnerGameDir)/needy-rolls.dll" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(SlotrunnerGameDll)' == ''">
+    <!-- First match wins (the game may ship several copies, e.g. a universal macOS build). -->
+    <SlotrunnerGameDll>@(_SlotrunnerDllCandidate->'%(FullPath)')</SlotrunnerGameDll>
+    <SlotrunnerGameDll Condition="$(SlotrunnerGameDll.Contains(';'))">$(SlotrunnerGameDll.Split(';')[0])</SlotrunnerGameDll>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(SlotrunnerGameDll)' != ''">
+    <Reference Include="needy-rolls">
+      <HintPath>$(SlotrunnerGameDll)</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <!-- ===== Where installed mods go: the game's user://mods ===== -->
+  <PropertyGroup Condition="'$(SlotrunnerModsDir)' == ''">
+    <SlotrunnerModsDir Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(APPDATA)\Godot\app_userdata\Slotrunner\mods</SlotrunnerModsDir>
+    <SlotrunnerModsDir Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(HOME)/Library/Application Support/Godot/app_userdata/Slotrunner/mods</SlotrunnerModsDir>
+    <SlotrunnerModsDir Condition="$([MSBuild]::IsOSPlatform('Linux')) And '$(XDG_DATA_HOME)' != ''">$(XDG_DATA_HOME)/godot/app_userdata/Slotrunner/mods</SlotrunnerModsDir>
+    <SlotrunnerModsDir Condition="$([MSBuild]::IsOSPlatform('Linux')) And '$(XDG_DATA_HOME)' == ''">$(HOME)/.local/share/godot/app_userdata/Slotrunner/mods</SlotrunnerModsDir>
+  </PropertyGroup>
+
+  <!-- ===== Godot editor (.NET build, same version as the game), used to export the .pck ===== -->
+  <PropertyGroup Condition="'$(GodotPath)' == ''">
+    <GodotPath Condition="'$(GODOT)' != ''">$(GODOT)</GodotPath>
+    <GodotPath Condition="'$(GodotPath)' == '' And Exists('/Applications/Godot_mono.app/Contents/MacOS/Godot')">/Applications/Godot_mono.app/Contents/MacOS/Godot</GodotPath>
+    <GodotPath Condition="'$(GodotPath)' == '' And Exists('/Applications/Godot.app/Contents/MacOS/Godot')">/Applications/Godot.app/Contents/MacOS/Godot</GodotPath>
+    <GodotPath Condition="'$(GodotPath)' == ''">godot</GodotPath>
+  </PropertyGroup>
+
+  <Target Name="SlotrunnerCheckGame" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(SlotrunnerGameDll)' == '' Or !Exists('$(SlotrunnerGameDll)')"
+           Text="Couldn't find needy-rolls.dll (the game's code). Set SlotrunnerGameDir to your Slotrunner install folder in Slotrunner.local.props, next to Slotrunner.Mod.targets. See docs/GETTING_STARTED.md." />
+  </Target>
+
+  <Target Name="ModPackage">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/mod.json')" Text="mod.json is missing in $(MSBuildProjectDirectory)." />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/export_presets.cfg')" Text="export_presets.cfg is missing: copy it from the SDK template." />
+
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Build" Properties="Configuration=$(ModConfiguration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ModAssembly" />
+    </MSBuild>
+
+    <RemoveDir Directories="$(ModDistDir)" />
+    <MakeDir Directories="$(ModDistDir)" />
+
+    <!-- Imports new assets first (fresh clones have no .godot folder), then exports the pck. -->
+    <Exec Command="&quot;$(GodotPath)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --import" />
+    <Exec Command="&quot;$(GodotPath)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --export-pack &quot;$(ModExportPreset)&quot; &quot;$(ModDistDir)$(ModId).pck&quot;" />
+    <Error Condition="!Exists('$(ModDistDir)$(ModId).pck')" Text="Godot didn't export $(ModId).pck. Check the output above, and that GodotPath points to the Godot .NET editor (same version as the game)." />
+
+    <!-- Godot copies the C# build next to exported packs: the game only needs the mod's own dll. -->
+    <ItemGroup>
+      <_ModStrayDir Include="$([System.IO.Directory]::GetDirectories('$(ModDistDir)', 'data_*'))" />
+      <_ModFiles Include="@(_ModAssembly)" />
+      <_ModFiles Include="@(_ModAssembly->'%(RootDir)%(Directory)%(Filename).pdb')" Condition="Exists('%(RootDir)%(Directory)%(Filename).pdb')" />
+      <_ModFiles Include="$(MSBuildProjectDirectory)/mod.json" />
+      <_ModFiles Include="$(MSBuildProjectDirectory)/preview.png" Condition="Exists('$(MSBuildProjectDirectory)/preview.png')" />
+      <_ModFiles Include="$(MSBuildProjectDirectory)/preview.jpg" Condition="Exists('$(MSBuildProjectDirectory)/preview.jpg')" />
+      <_ModFiles Include="$(MSBuildProjectDirectory)/preview.gif" Condition="Exists('$(MSBuildProjectDirectory)/preview.gif')" />
+      <_ModFiles Include="@(ModExtraFile)" />
+    </ItemGroup>
+    <RemoveDir Directories="@(_ModStrayDir)" />
+    <Copy SourceFiles="@(_ModFiles)" DestinationFolder="$(ModDistDir)" />
+
+    <Message Importance="high" Text="Mod packaged: $(ModDistDir)" />
+  </Target>
+
+  <Target Name="ModInstall" DependsOnTargets="ModPackage">
+    <ItemGroup>
+      <_ModDist Include="$(ModDistDir)**/*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(SlotrunnerModsDir)/$(ModId)" />
+    <Copy SourceFiles="@(_ModDist)" DestinationFiles="@(_ModDist->'$(SlotrunnerModsDir)/$(ModId)/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="Mod installed: $(SlotrunnerModsDir)/$(ModId). Start Slotrunner and check the Mods screen." />
+  </Target>
+</Project>

@@ -1,0 +1,19 @@
+<!--
+  Copy this file to Slotrunner.local.props (same folder) and uncomment what you need.
+  Only needed when the defaults (Steam's default library, Godot in /Applications or on the PATH) don't match your machine.
+-->
+<Project>
+  <PropertyGroup>
+    <!-- Slotrunner install folder: Steam > Slotrunner > Manage > Browse local files. needy-rolls.dll is searched inside it. -->
+    <!-- <SlotrunnerGameDir>D:\SteamLibrary\steamapps\common\Slotrunner</SlotrunnerGameDir> -->
+
+    <!-- Or point straight at the dll. -->
+    <!-- <SlotrunnerGameDll>D:\SteamLibrary\steamapps\common\Slotrunner\data_needy-rolls_windows_x86_64\needy-rolls.dll</SlotrunnerGameDll> -->
+
+    <!-- Godot 4.7 .NET editor executable (the console one on Windows: Godot_v4.7.2-stable_mono_win64_console.exe). -->
+    <!-- <GodotPath>C:\Tools\Godot\Godot_v4.7.2-stable_mono_win64_console.exe</GodotPath> -->
+
+    <!-- Where ModInstall copies mods. Defaults to the game's user://mods. -->
+    <!-- <SlotrunnerModsDir>C:\Users\me\AppData\Roaming\Godot\app_userdata\Slotrunner\mods</SlotrunnerModsDir> -->
+  </PropertyGroup>
+</Project>

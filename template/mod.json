@@ -1,0 +1,9 @@
+{
+  // Full reference: docs/MANIFEST.md in the SDK.
+  "id": "template_mod",
+  "name": "template_mod",
+  "version": "0.1.0",
+  "author": "",
+  "description": "",
+  "api_version": 1
+}

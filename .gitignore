@@ -1,0 +1,8 @@
+# Per-machine paths
+Slotrunner.local.props
+# Godot / .NET build output
+.godot/
+bin/
+obj/
+dist/
+*.user
