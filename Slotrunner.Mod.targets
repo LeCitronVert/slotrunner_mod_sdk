@@ -6,6 +6,7 @@
     dotnet build                     compile only (what the Godot editor does too)
     dotnet build -t:ModPackage       compile + export the .pck + assemble dist/<mod_id>/
     dotnet build -t:ModInstall       ModPackage + copy dist/<mod_id>/ into the game's mods folder
+    dotnet publish                   same as ModInstall (also what the IDE's "Mod" publish profile runs)
 
   Machine-specific paths go in Slotrunner.local.props, next to this file (copy Slotrunner.local.props.example).
   See docs/GETTING_STARTED.md.
@@ -22,6 +23,8 @@
     <ModDistDir>$(MSBuildProjectDirectory)/dist/$(ModId)/</ModDistDir>
     <ModExportPreset Condition="'$(ModExportPreset)' == ''">Mod</ModExportPreset>
     <ModConfiguration Condition="'$(ModConfiguration)' == ''">ExportRelease</ModConfiguration>
+    <!-- dotnet publish would switch to Release, which isn't a Godot configuration (and not in the .sln). -->
+    <PublishRelease>false</PublishRelease>
   </PropertyGroup>
 
   <!-- ===== Where the game is (needy-rolls.dll is compiled against, never shipped with the mod) ===== -->
@@ -63,6 +66,10 @@
     <GodotPath Condition="'$(GodotPath)' == '' And Exists('/Applications/Godot.app/Contents/MacOS/Godot')">/Applications/Godot.app/Contents/MacOS/Godot</GodotPath>
     <GodotPath Condition="'$(GodotPath)' == ''">godot</GodotPath>
   </PropertyGroup>
+  <!-- macOS: accept the .app bundle itself (/Applications/Godot.app) and use the executable inside it. -->
+  <PropertyGroup Condition="$(GodotPath.TrimEnd('/').EndsWith('.app')) And Exists('$(GodotPath.TrimEnd(`/`))/Contents/MacOS/Godot')">
+    <GodotPath>$(GodotPath.TrimEnd('/'))/Contents/MacOS/Godot</GodotPath>
+  </PropertyGroup>
 
   <Target Name="SlotrunnerCheckGame" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="'$(SlotrunnerGameDll)' == '' Or !Exists('$(SlotrunnerGameDll)')"
@@ -81,8 +88,8 @@
     <MakeDir Directories="$(ModDistDir)" />
 
     <!-- Imports new assets first (fresh clones have no .godot folder), then exports the pck. -->
-    <Exec Command="&quot;$(GodotPath)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --import" />
-    <Exec Command="&quot;$(GodotPath)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --export-pack &quot;$(ModExportPreset)&quot; &quot;$(ModDistDir)$(ModId).pck&quot;" />
+    <Exec Command="&quot;$(GodotPath)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --import" EnvironmentVariables="SLOTRUNNER_MOD_EXPORT=1" />
+    <Exec Command="&quot;$(GodotPath)&quot; --headless --path &quot;$(MSBuildProjectDirectory)&quot; --export-pack &quot;$(ModExportPreset)&quot; &quot;$(ModDistDir)$(ModId).pck&quot;" EnvironmentVariables="SLOTRUNNER_MOD_EXPORT=1" />
     <Error Condition="!Exists('$(ModDistDir)$(ModId).pck')" Text="Godot didn't export $(ModId).pck. Check the output above, and that GodotPath points to the Godot .NET editor (same version as the game)." />
 
     <!-- Godot copies the C# build next to exported packs: the game only needs the mod's own dll. -->
@@ -109,5 +116,13 @@
     <RemoveDir Directories="$(SlotrunnerModsDir)/$(ModId)" />
     <Copy SourceFiles="@(_ModDist)" DestinationFiles="@(_ModDist->'$(SlotrunnerModsDir)/$(ModId)/%(RecursiveDir)%(Filename)%(Extension)')" />
     <Message Importance="high" Text="Mod installed: $(SlotrunnerModsDir)/$(ModId). Start Slotrunner and check the Mods screen." />
+  </Target>
+
+  <!-- `dotnet publish` (and the IDE's Publish, via Properties/PublishProfiles/Mod.pubxml) installs the mod.
+       The plain .NET publish output (bin/.../publish) is useless for a mod: the game loads dist/<mod_id>/.
+       Skipped when Godot itself publishes the project during the pck export (SLOTRUNNER_MOD_EXPORT is set for Godot by ModPackage),
+       otherwise every export would start another one. -->
+  <Target Name="ModPublish" AfterTargets="Publish" Condition="'$(SLOTRUNNER_MOD_EXPORT)' != '1'">
+    <CallTarget Targets="ModInstall" />
   </Target>
 </Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <!-- The file name (template_mod) must match the mod id in mod.json and project/assembly_name in project.godot. -->
+  <PropertyGroup>
+    <RootNamespace>template_mod</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Slotrunner.Mod.targets'))" />
+</Project>

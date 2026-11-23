@@ -65,6 +65,11 @@ dotnet new slotrunner-mod -n my_mod -o mods/my_mod
 | `dotnet build` | Compiles only. Fast; use it to check for errors. |
 | `dotnet build -t:ModPackage` | Compiles, exports the pck, assembles `dist/<mod_id>/`. |
 | `dotnet build -t:ModInstall` | `ModPackage`, then copies the result into the mods folder (replacing the previous copy). |
+| `dotnet publish` | Same as `ModInstall`. |
+
+**From an IDE:** both run `ModInstall` through a publish.
+- **Rider**: pick **Install mod** in the run configurations dropdown (shared in `.run/Install mod.run.xml`), then Run.
+- **Visual Studio**: right-click the project > **Publish** > **Mod** (`Properties/PublishProfiles/Mod.pubxml`).
 
 Mods load when the game starts: **restart Slotrunner after every install.**
 

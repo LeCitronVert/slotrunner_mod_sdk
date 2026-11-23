@@ -9,6 +9,5 @@
   "tags": { "language": "C#", "type": "project" },
   "sourceName": "template_mod",
   "preferNameDirectory": true,
-  "guids": [ "9B1D4C2E-7A35-4F0B-8C61-2D4E5F6A7B8C" ],
   "sources": [ { "exclude": [ ".template.config/**", ".godot/**", "bin/**", "obj/**", "dist/**" ] } ]
 }
