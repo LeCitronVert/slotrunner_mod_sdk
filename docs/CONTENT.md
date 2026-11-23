@@ -212,5 +212,5 @@ What events and setups usually touch:
 
 ## Text and translations
 
-The game's English text is written inline. To make yours translatable, wrap it in `Loc.T("...")`
+To make your text translatable, wrap it in `Loc.T("...")`
 (`using needyrolls.Core;`) and ship translations: see [Assets](ASSETS.md#translations).
