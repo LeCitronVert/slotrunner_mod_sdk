@@ -49,6 +49,7 @@ an "install" item for it (`Lucky Dice.exe`) shows up in shops.
 | `ShopRarity` / `ShopPrice` | `Uncommon` / 60 | The install item in the shop |
 | `UnlockKey` | `null` | Profile unlock needed before it appears (null = always) |
 | `Order` | 100 | Position in game lists |
+| `Minigame` | `true` | Can be used for a single round in Fun Pak games. `false` for games that need more than that. |
 | `ScenePath` | `null` | Scene that replaces the code-built UI (see below) |
 
 ## Lifecycle

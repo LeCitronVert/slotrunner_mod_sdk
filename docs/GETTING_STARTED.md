@@ -3,7 +3,7 @@
 ## 1. Install the tools
 
 - **Slotrunner** (Steam).
-- **.NET SDK 8.0 or newer**: `dotnet --version` should work in a terminal.
+- **.NET SDK 10.0 or newer**: `dotnet --version` should work in a terminal.
 - **Godot 4.7 .NET**: the ".NET" download, not the standard one. It must be the game's version (4.7.x). Patch version technically shouldn’t matter.
 
 ## 2. Tell the build where things are

@@ -29,6 +29,7 @@ A mod is a folder. The SDK build produces it in `dist/<mod_id>/`:
   "translations": ["res://mods/my_mod/locale/fr.po"],
   "dependencies": ["other_mod"],   // ids of mods that must load before this one
 
+  "funpak_server": "",             // https address of your own Fun Pak server. Default: the one the player picked (FUN_PAK.md).
   "tags": ["Funny"],               // extra Workshop tags
   "workshop_id": 0,                // Workshop item to update (see PUBLISHING.md). 0 = automatic.
   "change_note": "Fixed the dice." // sent with the next Workshop upload. Default: "Version <version>".
@@ -37,7 +38,8 @@ A mod is a folder. The SDK build produces it in `dist/<mod_id>/`:
 
 Comments and trailing commas are allowed. Unknown fields are ignored.
 
-When `assembly` or `pck` is set explicitly and the file is missing, the mod fails to load. When they're left out,
+`assembly` and `pck` are file names inside the mod's folder (no absolute paths, no `..`), with the `.dll` / `.pck`
+extension. When `assembly` or `pck` is set explicitly and the file is missing, the mod fails to load. When they're left out,
 missing files are fine (a code-only or resources-only mod).
 
 ## api_version
@@ -61,13 +63,14 @@ Players can turn mods on and off in the Mods screen. Changes apply after a resta
 
 ## How a mod is loaded
 
-1. The pck is mounted. **It can only add files**: a path that already exists in the game (or in a mod loaded
+1. The pck is checked (no GDScript, no `HTTPRequest` / `LinkButton` / `FileDialog` nodes: see [Sandbox](SANDBOX.md#your-pck)),
+   then mounted. **It can only add files**: a path that already exists in the game (or in a mod loaded
    earlier) keeps its original content.
 2. The `translations` are added to the game's translation server.
-3. The dll is loaded and its Godot classes are registered, so scenes in your pck can use your scripts.
+3. The dll is loaded into the [sandbox](SANDBOX.md) and its Godot classes are registered, so scenes in your pck can use your scripts.
 4. Every class deriving from `needyrolls.Modding.SlotrunnerMod` is created and its `OnLoad()` runs.
 5. Later, when the game lists content, your classes are found exactly like the built-in ones: any non-abstract
-   subclass of `Item`, `ChallengeNerf`, `StreamEvent`, `ChallengeMode` with a parameterless constructor, and any
+   subclass of `Item`, `ChallengeNerf`, `StreamEvent`, `ChallengeMode`, `FunPakApp`, `FunPakUpgrade`, `CafeContent` with a parameterless constructor, and any
    `CasinoGame` with a `[CasinoGameInfo]` attribute.
 
 Content whose id is already used (by the game or a mod loaded earlier) is skipped, with a warning in the log.
@@ -93,4 +96,4 @@ public sealed class MyMod : SlotrunnerMod
 ```
 
 `OnLoad` runs at boot, before the main menu and before any content is listed. Use it for setup that isn't
-content: reading a config file from `Info.Folder`, subscribing to static events...
+content: reading a config file with `Info.ReadText("config.json")` (mods can't use `System.IO`), subscribing to static events...

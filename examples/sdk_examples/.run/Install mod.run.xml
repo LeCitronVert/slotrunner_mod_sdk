@@ -2,7 +2,7 @@
   <!-- Rider: builds the mod and installs it into the game's mods folder (dotnet publish -> ModInstall, see Slotrunner.Mod.targets).
        uuid_high/uuid_low are the project GUID from the .sln; keep them in sync if it changes. -->
   <configuration default="false" name="Install mod" type="DotNetFolderPublish" factoryName="Publish to folder">
-    <riderPublish configuration="ExportRelease" platform="Any CPU" target_folder="$PROJECT_DIR$/.godot/mono/temp/bin/ExportRelease/publish" target_framework="net8.0" uuid_high="7418611183897366044" uuid_low="-9146780067428125451" />
+    <riderPublish configuration="ExportRelease" platform="Any CPU" target_folder="$PROJECT_DIR$/.godot/mono/temp/bin/ExportRelease/publish" target_framework="net10.0" uuid_high="7418611183897366044" uuid_low="-9146780067428125451" />
     <method v="2" />
   </configuration>
 </component>

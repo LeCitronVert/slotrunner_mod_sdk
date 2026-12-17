@@ -15,7 +15,7 @@
   <Import Project="$(MSBuildThisFileDirectory)Slotrunner.local.props" Condition="Exists('$(MSBuildThisFileDirectory)Slotrunner.local.props')" />
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

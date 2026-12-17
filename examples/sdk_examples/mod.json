@@ -4,7 +4,7 @@
   "name": "SDK Examples",
   "version": "1.0.0",
   "author": "Slotrunner Mod SDK",
-  "description": "The SDK's sample mod: a Coin Flip game with its boon, two events, a challenge and a challenge run.",
+  "description": "The SDK's sample mod: a Coin Flip game with its boon, two events, a challenge, a challenge run, a Fun Pak game and a regular for the Losers' Café.",
   "api_version": 1,
   "tags": [],
   "change_note": ""

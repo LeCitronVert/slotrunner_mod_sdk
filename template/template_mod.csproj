@@ -2,7 +2,7 @@
   <!-- The file name (template_mod) must match the mod id in mod.json and project/assembly_name in project.godot. -->
   <PropertyGroup>
     <RootNamespace>template_mod</RootNamespace>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Slotrunner.Mod.targets'))" />
 </Project>

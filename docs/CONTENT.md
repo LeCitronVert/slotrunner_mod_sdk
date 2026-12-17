@@ -10,6 +10,8 @@ Samples: `examples/sdk_examples/mods/sdk_examples/`.
 | a challenge (malus) | `ChallengeNerf` | Challenge phase: the player picks one of several |
 | a challenge run | `ChallengeMode` | Main menu > Challenges |
 | a temporary effect | `Condition` / `StatCondition` | created by your events, challenge runs or boons |
+| a Fun Pak game | `FunPakApp` | see [Fun Pak games](FUN_PAK.md) |
+| regulars, music, cafés and items for the Losers' Café | `CafeContent` | see [The Losers' Café](FUN_PAK.md#the-losers-café) |
 | a game | `CasinoGame` | see [Games](GAMES.md) |
 
 Classes must be public, non-abstract, with a parameterless constructor. **Prefix every `Id` with your mod id.** Again, make sure it’s something relatively unique.
@@ -44,6 +46,8 @@ neutral default, so override only what you need.
 | `OnPlayTick(delta)`, `OnPlayEnded(outcome)` | During and at the end of a stream |
 | `GetPlayActions()`, `GetShopActions()` | Add buttons to the stream wallet / the shop |
 | `ModifyItemPrice`, `ModifyStatUpgradeCost`, `CanBuyItem`, `CanUpgradeStat`, `CanAppearInShop`, `ModifyShopOffers`, `RedirectStatUpgrade` | Shop rules |
+| `ModifyOdds(bias, game)` | Tilt a game's odds: chance that a losing draw is rolled again (above 0), or a winning one (below 0). -1 to 1. |
+| `ModifyRarityWeight(rarity, weight)`, `ModifyEventWeight(ev, weight)`, `CanOfferNerf(nerf, allowed)` | What shops, events and Challenge phases draw |
 | `OnItemPurchased(item)`, `OnStatUpgraded(stat, level)` | Shop notifications |
 | `OnAdded()`, `OnRemoved()`, `OnPhaseStarted(phase)`, `OnPhaseEnded(phase)` | Lifecycle |
 

@@ -33,6 +33,10 @@ Build once (`dotnet build`, or the hammer in the editor). The `.csproj` name, `p
 | `Not used: Another copy is used instead` | Two mods share an id. Command-line wins over local, local over Workshop. |
 | `Missing, disabled or broken dependency` | Install / enable the mods listed in `dependencies`. |
 | `Could not load file or assembly ...` | A library your mod uses isn't shipped. Add it with `<ModExtraFile>`. |
+| `... must be a file inside the mod's folder` | `assembly` / `pck` in mod.json must be file names in the mod's folder. |
+| `... contains GDScript, which mods can't use` (or `HTTPRequest`, `LinkButton`...) | Your pck has something the sandbox refuses: see [Sandbox](SANDBOX.md#your-pck). |
+| `... .gd files aren't allowed in mods` | Use C# scripts. |
+| `Blocked by the sandbox: X` (mod in red) | Your code used something mods can't use: see [Sandbox](SANDBOX.md). The call threw a `SecurityException`. |
 | `Method not found` / `TypeLoadException` | The game changed a class you use since you built the mod: rebuild against the current game. |
 
 The full error and stack trace should be in `godot.log` (paths in [Getting started](GETTING_STARTED.md#5-the-edit--build--test-loop)).
