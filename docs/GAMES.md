@@ -115,7 +115,8 @@ Override `PrimaryEnabled` / `SecondaryEnabled` to control when they're clickable
 
 - `Session.DisableGame(GameId, "reason")`: the game is out for the rest of this stream.
 - `Run.UninstallGame(GameId)`: out for the rest of the run.
-- `Session.Cash`, `Session.Goal` (the bounty), `Session.TimeLeft`, `Session.AddCash(x)`, `Session.AddTime(s)`.
+- `Session.Cash`, `Session.Goal` (the bounty), `Session.TimeLeft`, `Session.AddCash(x)`, `Session.AddTime(s)`,
+  `Session.RefillTime(s)` (stops at the stream's starting time: use it for boons).
 - `Run`: the whole run (stats, items, RLC...). See [Content](CONTENT.md).
 
 ## Rules that boons can change
